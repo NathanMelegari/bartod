@@ -1,20 +1,27 @@
-#include "core.hpp"
+#include "../include/game.hpp"
+#include "../../graphics/include/renderer.hpp"
 #include <string>
 #include <cstdint>
 #include <chrono>
-#include <vector>
 #include <thread>
+#include <vector>
 #include <algorithm>
 
 namespace btd::core {
-	Game::Game(const std::string& title, uint32_t w, uint32_t h) {
+	Game::Game(std::string title, uint32_t w, uint32_t h) {
 		if(title.empty() || w < 50 || h < 50) return;
 
 		renderer_ = btd::graphics::createRenderer(std::move(title), w, h);
+		if(!renderer_ || !renderer_->initialized()) return;
+
+		inputManager_ = btd::io::createInputManager();
+		if(!inputManager_) {
+			renderer_.reset();
+			return;
+		}
+
 		lastFrame_ = std::chrono::steady_clock::now();
 	}
-
-	Game::~Game() {}
 
 	bool Game::addScene(std::unique_ptr<Scene> scene) {
 		if(scene == nullptr) return false;
@@ -41,15 +48,20 @@ namespace btd::core {
 	}
 
 	void Game::run() {
-		if(!renderer_ || !currentScene_) return;
+		if(!renderer_ || !inputManager_ || !currentScene_) return;
 
 		while(runningStatus_) {
+			inputManager_->update();
+			renderer_->pollEvents(*inputManager_);
+
+			if(renderer_->shouldClose()) break;
+
 			const auto now = std::chrono::steady_clock::now();
 			deltaTime_ = std::min(std::chrono::duration<float>(now - lastFrame_),
 					std::chrono::duration<float>(0.1f));
 			lastFrame_ = now;
 
-			currentScene_->input(*renderer_);
+			currentScene_->input(*inputManager_);
 			currentScene_->update(deltaTime_.count());
 
 			renderer_->beginFrame();

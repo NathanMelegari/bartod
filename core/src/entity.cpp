@@ -1,4 +1,5 @@
-#include "core.hpp"
+#include "../include/entity.hpp"
+#include "../../graphics/include/texture.hpp"
 #include <cstdint>
 #include <glm/glm.hpp>
 #include <memory>
@@ -26,11 +27,8 @@ namespace btd::core {
 		velocity_ = {x, y};
 	}
 
-	bool Entity::preloadTexture(std::unique_ptr<btd::graphics::Texture> texture) {
-		if(!texture) return false;
-
-		texture_ = std::move(texture);
-		return true;
+	const graphics::Texture& Entity::texture() {
+		return *texture_;
 	}
 
 	void Entity::update(float deltaTime) {
