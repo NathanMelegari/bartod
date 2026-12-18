@@ -1,4 +1,4 @@
-#include "core.hpp"
+#include "../include/scene.hpp"
 #include <string>
 #include <memory>
 #include <cstdint>
@@ -24,5 +24,17 @@ namespace btd::core {
 		}
 
 		return nullptr;
+	}
+
+	void Scene::update(float deltaTime) {
+		for(const auto& e : entities_) {
+			e->update(deltaTime);
+		}
+	}
+
+	void Scene::render(graphics::Renderer& renderer) {
+		for(const auto& e : entities_) {
+			renderer.draw(e->texture(), e->position().x, e->position().y);
+		}
 	}
 };
